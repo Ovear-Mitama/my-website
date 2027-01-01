@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>error</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;overflow:hidden}
+  #container{position:fixed;inset:0;z-index:-1}
+  
+  #message{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:2;
+      color:#fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      font-size:64px;
+      font-weight:700;
+      text-align:center;
+      text-shadow:0 2px 8px rgba(0,0,0,0.6);
+      pointer-events:none;
+    }
+
+    .char{
+      position:absolute;
+      font-size:16px;
+      font-family:monospace;
+      opacity:1;
+      -webkit-user-select:none;
+      -moz-user-select:none;
+      -ms-user-select:none;
+      user-select:none;
+      pointer-events:none;
+    }
+  @media (max-width:480px){
+    #message{font-size:28px;padding:16px}
+  }
+
+  .char{
+    position:absolute;
+    font-size:16px;
+    font-family:monospace;
+    opacity:1;
+  }
+
+  .char-new{
+    color:#fff;
+    animation:
+      toGreen 3s ease 1s forwards,
+      fadeOut 12.5s linear 4s forwards;
+  }
+
+  @keyframes toGreen{to{color:#0f0}}
+  @keyframes fadeOut{to{opacity:0}}
+    #message .msg-inner{pointer-events:none}
+    #message h1{margin:0;font-size:1em}
+    #message hr{width:140px;border:0;border-top:1px solid rgba(255,255,255,0.25);margin:18px auto}
+    #message .version{margin:0;font-size:14px;color:rgba(255,255,255,0.6)}
+</style>
+<div id="container"></div>
+<div id="message">
+  <div class="msg-inner">
+    <h1>404 Not Found</h1>
+    <hr>
+    <p class="version">nginx/1.28.0</p>
+  </div>
+</div>
+
+<script>
+  const chars = "ᔑᒷꖎꌚꖌꖛꊰ⍑╎⋮ꖊꖷꌗꆈꌟꓭꖆꖘꕚꕀꕁꕂꕃꕄꕅꕆꕇꕈꕉꕊꕋꕌꕍꕎꕏ";
+  const container = document.getElementById('container');
+
+  const colWidth = 28;
+  const charHeight = 20;
+  const cols = Math.floor(window.innerWidth / colWidth);
+  const rows = Math.floor(window.innerHeight / charHeight);
+
+  const colUsed = Array.from({ length: cols }, () => new Set());
+
+  for (let c = 0; c < cols; c++) {
+    for (let k = 0; k < 3; k++) startChain(c);
+  }
+
+  function startChain(col) {
+    let row = Math.floor(Math.random() * rows);
+
+    function spawn() {
+      const nextRow = (row + 1) % rows;
+
+      if (colUsed[col].has(nextRow)) {
+        row = Math.floor(Math.random() * rows);
+        setTimeout(spawn, 1000 + Math.random() * 2000);
+        return;
+      }
+
+      
+      const useRow = nextRow;
+      colUsed[col].add(useRow);
+
+      const el = document.createElement('span');
+      el.className = 'char char-new';
+      el.textContent = chars[Math.floor(Math.random() * chars.length)];
+      el.style.left = col * colWidth + 'px';
+      el.style.top = useRow * charHeight + 'px';
+      container.appendChild(el);
+
+      setTimeout(() => {
+        colUsed[col].delete(useRow);
+        el.remove();
+      }, 16700);
+
+      
+      setTimeout(() => {
+        row = useRow;
+        setTimeout(spawn, 1000 + Math.random() * 2000);
+      }, 4000);
+    }
+
+    setTimeout(spawn, Math.random() * 3000);
+  }
+
+  let _initialWidth = window.innerWidth;
+  let _resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(_resizeTimer);
+    _resizeTimer = setTimeout(() => {
+      const _newWidth = window.innerWidth;
+      if (Math.abs(_newWidth - _initialWidth) > 10) {
+        location.reload();
+      }
+    }, 200);
+  });
+</script>
